@@ -34,19 +34,20 @@ Google Antigravity 桌面端深度汉化包与自动同步工程方案（基于 
 4. **日常防失效启动**：可直接双击 `启动Antigravity(自动检查汉化).bat` 启动客户端；或双击 `一键配置桌面防失效快捷方式.bat`（也可执行 `python scripts/deploy_chinese.py --install-shortcut`）将桌面/开始菜单快捷方式升级为无黑框静默自检启动（优先使用 `pythonw.exe` 无窗直启以规避 `.vbs` 杀软误报），官方更新覆盖后点桌面图标也会自动先补打汉化再拉起客户端（自动附加 `--remote-debugging-port=0`）。
 5. **一键安装额度查看插件（可选）**：双击 `一键安装agy-capsule额度插件.bat` 可从官方仓库 [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) 自动安装插件并修复桌面/开始菜单/任务栏快捷方式的 CDP 参数。
 6. **一键安装光学 UI 美化套件（可选）**：双击 `一键安装obsidian-prism美化套件.bat`（或执行 `python scripts/install_obsidian_prism.py`）可从官方仓库 [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)（GPL-3.0 协议）实时拉取并部署光学主题、512K 玻璃瓶、思维翻译与桌面像素宠物，自动保留 `agy-chinese` 防失效快捷方式（支持 `--status` / `--uninstall`）。注：其自带额度面板与 `agy-capsule` 功能有重叠，建议按需二选一；切勿执行其 `clean:legacy`，以免清除 `app.asar` 汉化。
-7. **客户端内实时切换中/英文**：在 **设置 → 外观** 页面底部点击 **界面语言（简体中文 | English）** 开关，或在任意 Antigravity 窗口按下 **`Alt + Shift + L`** 即可免重启实时切换。
-8. **状态检查与静态校验**：
+7. **一键安装多账号管理与热切换工具（可选）**：双击 `一键安装Antigravity-Manager账号切换工具.bat`（或执行 `python scripts/install_antigravity_manager.py`）可从官方仓库 [lbjlaq/Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)（CC BY-NC-SA 4.0 协议，仅限个人非商业使用）拉取并安装官方桌面端。默认安装轻量的 **Antigravity Manager（纯净零反代切号版，含 `am` CLI 与双池配额监控）**，如需本地 API 协议反代网关可加 `--edition tools` 安装 **Antigravity Tools（完整正式版）**；工具仅写入系统凭据与用户状态库（数据存于 `~/.antigravity_tools/`），与 `agy-chinese` 的 `app.asar` 汉化补丁及防失效快捷方式完全兼容。
+8. **客户端内实时切换中/英文**：在 **设置 → 外观** 页面底部点击 **界面语言（简体中文 | English）** 开关，或在任意 Antigravity 窗口按下 **`Alt + Shift + L`** 即可免重启实时切换。
+9. **状态检查与静态校验**：
    ```bash
    python scripts/deploy_chinese.py --status
    python scripts/deploy_chinese.py --check
    ```
-9. **零改包 CDP 模式（可选，适合 macOS 保签名或热调试）**：
+10. **零改包 CDP 模式（可选，适合 macOS 保签名或热调试）**：
    ```bash
    node scripts/cdp_inject.mjs --watch
    node scripts/cdp_inject.mjs --dump-untranslated
    ```
-10. **还原官方英文**：如需恢复官方原版，双击 `一键还原官方英文.bat`（或执行 `python scripts/deploy_chinese.py --restore`）。
-11. **AI 助手一键接入**：可参考 [AI_INSTALL.md](AI_INSTALL.md)。
+11. **还原官方英文**：如需恢复官方原版，双击 `一键还原官方英文.bat`（或执行 `python scripts/deploy_chinese.py --restore`）。
+12. **AI 助手一键接入**：可参考 [AI_INSTALL.md](AI_INSTALL.md)。
 
 ### 方式二：作为 Antigravity Skill 使用
 将 `skills/Chinesizing` 复制到全局技能目录：

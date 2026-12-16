@@ -55,10 +55,22 @@ def read_asar_version(asar_dir):
     return ""
 
 
+def run_hidden(cmd, **kwargs):
+    """Run subprocess without flashing a Windows console window under pythonw.exe."""
+    if sys.platform == "win32":
+        create_no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        kwargs["creationflags"] = kwargs.get("creationflags", 0) | create_no_window
+        kwargs.setdefault("stdin", subprocess.DEVNULL)
+        if not kwargs.get("capture_output") and sys.stdout is None:
+            kwargs.setdefault("stdout", subprocess.DEVNULL)
+            kwargs.setdefault("stderr", subprocess.DEVNULL)
+    return subprocess.run(cmd, **kwargs)
+
+
 def is_antigravity_running():
     if sys.platform == "win32":
         try:
-            res = subprocess.run(
+            res = run_hidden(
                 ["tasklist", "/FI", "IMAGENAME eq Antigravity.exe", "/NH"],
                 capture_output=True,
                 text=True,
@@ -283,7 +295,7 @@ Write-Output "$found,$updated"
     env["AGY_REPO_ROOT"] = repo_root
     env["AGY_BACKUP_PATH"] = backup_path
 
-    res = subprocess.run(
+    res = run_hidden(
         ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_script],
         env=env,
         capture_output=True,
@@ -331,7 +343,7 @@ Write-Output "$restored"
 """
     env = os.environ.copy()
     env["AGY_BACKUP_PATH"] = backup_path
-    res = subprocess.run(
+    res = run_hidden(
         ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_script],
         env=env,
         capture_output=True,
@@ -449,7 +461,7 @@ def run_repo_check():
     ]
     for jsp in js_targets:
         if os.path.exists(jsp):
-            chk = subprocess.run(["node", "--check", jsp], capture_output=True, text=True)
+            chk = run_hidden(["node", "--check", jsp], capture_output=True, text=True)
             if chk.returncode != 0:
                 print(f"[错误] 语法校验失败 {jsp}:\n{chk.stderr}")
                 sys.exit(1)
@@ -522,7 +534,7 @@ def main():
 
     # 1. Check Node.js
     try:
-        res = subprocess.run(["node", "-v"], capture_output=True, text=True)
+        res = run_hidden(["node", "-v"], capture_output=True, text=True)
         if res.returncode != 0:
             print("[错误] 需要安装 Node.js (v18+)。")
             sys.exit(1)
@@ -555,7 +567,7 @@ def main():
     with open(i18n_data_src, "r", encoding="utf-8") as f:
         json.load(f)
     for chk_target in (i18n_runner_src, thought_ipc_src):
-        chk_runner = subprocess.run(["node", "--check", chk_target], capture_output=True, text=True)
+        chk_runner = run_hidden(["node", "--check", chk_target], capture_output=True, text=True)
         if chk_runner.returncode != 0:
             print(f"[错误] {os.path.basename(chk_target)} 语法校验失败:\n{chk_runner.stderr}")
             sys.exit(1)
@@ -566,7 +578,7 @@ def main():
 
     try:
         print("[*] 正在解包 app.asar 到临时沙箱...")
-        subprocess.run(f'npx --yes @electron/asar extract "{target_asar}" "{work_dir}"', shell=True, check=True)
+        run_hidden(f'npx --yes @electron/asar extract "{target_asar}" "{work_dir}"', shell=True, check=True)
         target_ver = read_asar_version(work_dir)
 
         utils_js_check = os.path.join(work_dir, "dist", "utils.js")
@@ -578,11 +590,11 @@ def main():
                 need_utils_restore = True
 
         if os.path.exists(backup_asar) and need_utils_restore:
-            subprocess.run(f'npx --yes @electron/asar extract-file "{backup_asar}" package.json', shell=True, cwd=bak_dir, check=True)
+            run_hidden(f'npx --yes @electron/asar extract-file "{backup_asar}" package.json', shell=True, cwd=bak_dir, check=True)
             bak_ver = read_asar_version(bak_dir)
             if target_ver and bak_ver and target_ver == bak_ver:
                 print("[*] 检测到旧版汉化补丁，正在从原版备份恢复 utils.js 以升级热同步模块...")
-                subprocess.run(f'npx --yes @electron/asar extract-file "{backup_asar}" dist/utils.js', shell=True, cwd=bak_dir, check=True)
+                run_hidden(f'npx --yes @electron/asar extract-file "{backup_asar}" dist/utils.js', shell=True, cwd=bak_dir, check=True)
                 restored_utils = os.path.join(bak_dir, "utils.js")
                 if os.path.exists(restored_utils):
                     shutil.copy2(restored_utils, utils_js_check)
@@ -932,7 +944,7 @@ def main():
         ]
         for fpath in check_targets:
             if os.path.exists(fpath):
-                chk = subprocess.run(["node", "--check", fpath], capture_output=True, text=True)
+                chk = run_hidden(["node", "--check", fpath], capture_output=True, text=True)
                 if chk.returncode != 0:
                     print(f"[错误] 打包前语法校验失败 {fpath}:\n{chk.stderr}")
                     sys.exit(1)
@@ -947,7 +959,7 @@ def main():
             shutil.rmtree(temp_unpacked)
 
         print("[*] 正在重新打包 app.asar ...")
-        subprocess.run(
+        run_hidden(
             f'npx --yes @electron/asar pack "{work_dir}" "{temp_pack}" --unpack-dir "node_modules/chrome-devtools-mcp"',
             shell=True,
             check=True
@@ -955,11 +967,11 @@ def main():
 
         # 7. Post-pack sandbox verification
         print("[*] 正在沙箱中解包验证打包产物...")
-        subprocess.run(f'npx --yes @electron/asar extract "{temp_pack}" "{verify_dir}"', shell=True, check=True)
+        run_hidden(f'npx --yes @electron/asar extract "{temp_pack}" "{verify_dir}"', shell=True, check=True)
         for rel in ["utils.js", "main.js", "tray.js", "menu.js", "updater.js", "ipcHandlers.js", "preload.js", "thought_ipc.js", "i18n_runner.js"]:
             vpath = os.path.join(verify_dir, "dist", rel)
             if os.path.exists(vpath):
-                chk = subprocess.run(["node", "--check", vpath], capture_output=True, text=True)
+                chk = run_hidden(["node", "--check", vpath], capture_output=True, text=True)
                 if chk.returncode != 0:
                     print(f"[错误] 打包后沙箱校验失败 {vpath}:\n{chk.stderr}")
                     sys.exit(1)

@@ -51,6 +51,15 @@ python scripts/install_obsidian_prism.py --status
 python scripts/install_obsidian_prism.py --uninstall
 ```
 
+### 一键安装与查看 Antigravity Manager 多账号热切工具（可选，CC BY-NC-SA 4.0）
+默认安装轻量纯净零反代版（`antigravity-manager` 通道，含 `am` CLI），也支持完整反代版 `tools`：
+```bash
+python scripts/install_antigravity_manager.py
+python scripts/install_antigravity_manager.py --edition tools
+python scripts/install_antigravity_manager.py --status
+python scripts/install_antigravity_manager.py --launch
+```
+
 ### 还原官方英文原版
 ```bash
 python scripts/deploy_chinese.py --restore
